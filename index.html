@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="de" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>moBiel VVT - Virtuelles Verkehrsunternehmen OMSI 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            mobiel: {
+              blue: '#005b8a',
+              blueHover: '#00476c',
+              orange: '#f37021',
+              orangeHover: '#d95d12',
+              red: '#e30613',
+              redHover: '#b8030e',
+              bg: '#f4f7f9',
+              darkBg: '#0b1120',
+              darkCard: '#1e293b',
+              darkInput: '#334155'
+            }
+          },
+          boxShadow: {
+            'glow-orange': '0 0 20px rgba(243, 112, 33, 0.35)',
+            'glow-blue': '0 0 20px rgba(0, 91, 138, 0.35)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes slideFadeIn {
+      0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.95); }
+    }
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .animate-tab { animation: slideFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-glow { animation: pulseGlow 2s infinite ease-in-out; }
+    .animate-marquee { display: inline-block; animation: marquee 25s linear infinite; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 91, 138, 0.2); border-radius: 6px; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+  </style>
+</head>
+<body class="bg-mobiel-bg dark:bg-mobiel-darkBg text-slate-800 dark:text-slate-100 min-h-full flex flex-col font-sans transition-colors duration-300">
+
+  <!-- GLOBAL ANNOUNCEMENT BANNER -->
+  <div id="announcement-banner" class="hidden bg-gradient-to-r from-mobiel-red via-mobiel-orange to-mobiel-red text-white py-2.5 px-4 shadow-lg text-center text-sm font-semibold tracking-wide flex items-center justify-between border-b border-white/20">
+    <div class="flex items-center gap-2 overflow-hidden w-full justify-center">
+      <span class="flex h-3 w-3 relative shrink-0">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+      </span>
+      <span class="font-bold uppercase tracking-wider text-xs bg-black/20 px-2 py-0.5 rounded">Eilmeldung</span>
+      <span id="announcement-text" class="truncate font-medium"></span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION HEADER -->
+  <header class="bg-white/90 dark:bg-mobiel-darkCard/90 backdrop-blur-md shadow-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- LOGO AREA -->
+      <div class="flex items-center gap-4 cursor-pointer group" onclick="switchTab('public')">
+        <div class="p-1 rounded-xl transition-transform group-hover:scale-105 duration-300">
+          <img id="app-logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><path fill='%23f37021' d='M100 20 h180 a20 20 0 0 1 20 20 v20 a20 20 0 0 1 -20 20 h-180 z'/><text x='15' y='65' font-family='sans-serif' font-weight='bold' font-size='48' fill='%23005b8a'>mo</text><text x='110' y='65' font-family='sans-serif' font-weight='bold' font-size='48' fill='%23ffffff'>Biel</text></svg>" alt="moBiel Logo" class="h-10 sm:h-12 object-contain">
+        </div>
+        <div class="border-l-2 border-slate-300 dark:border-slate-700 pl-3 hidden sm:block">
+          <span class="text-xs font-black tracking-widest text-mobiel-blue dark:text-blue-400 uppercase block">VVT Portal</span>
+          <span class="text-[10px] text-slate-400 dark:text-slate-500 font-bold block">OMSI 2 Leitstelle</span>
+        </div>
+      </div>
+
+      <!-- TABS & CONTROLS -->
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <button onclick="switchTab('public')" id="nav-public" class="nav-btn px-3 py-2 sm:px-4 rounded-xl font-bold text-sm transition-all duration-300 text-mobiel-blue dark:text-blue-400 bg-slate-100 dark:bg-slate-800 shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          <span class="hidden md:inline">Fahrgäste</span>
+        </button>
+
+        <button onclick="switchTab('driver')" id="nav-driver" class="nav-btn px-3 py-2 sm:px-4 rounded-xl font-bold text-sm transition-all duration-300 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+          <span class="hidden md:inline">Fahrer-Portal</span>
+        </button>
+
+        <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn px-3 py-2 sm:px-4 rounded-xl font-bold text-sm transition-all duration-300 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+          <span class="hidden md:inline">Leitstelle</span>
+        </button>
+
+        <!-- DARK MODE TOGGLE BUTTON -->
+        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:scale-110 active:scale-95 transition-all duration-200 ml-2 shadow-inner" title="Dark Mode umschalten">
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z"/></svg>
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+    <!-- 1. PUBLIC SECTION -->
+    <section id="tab-public" class="tab-content animate-tab">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <!-- TIMETABLE SEARCH -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800/80 backdrop-blur-lg">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-2xl font-black text-mobiel-blue dark:text-blue-400 flex items-center gap-2.5">
+                <div class="p-2 bg-mobiel-blue/10 dark:bg-blue-500/10 rounded-xl">
+                  <svg class="w-6 h-6 text-mobiel-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                Fahrplanauskunft
+              </h2>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-widest hidden sm:inline">Echtzeit-Monitore</span>
+            </div>
+
+            <!-- CUSTOM DROPDOWNS ROW -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              <!-- Custom Dropdown: Karte -->
+              <div class="relative">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5 tracking-wider">OMSI 2 Karte</label>
+                <div id="public-map-dd" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3.5 flex justify-between items-center cursor-pointer font-semibold text-sm transition-all hover:border-mobiel-blue" onclick="toggleDropdown('public-map-list')">
+                  <span id="public-map-val" class="truncate">Keine Karten vorhanden</span>
+                  <svg class="w-4 h-4 text-slate-400 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="public-map-list" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-50 max-h-56 overflow-y-auto custom-scrollbar p-1"></div>
+              </div>
+
+              <!-- Custom Dropdown: Linie -->
+              <div class="relative">
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase mb-1.5 tracking-wider">Linie / Kurs</label>
+                <div id="public-line-dd" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3.5 flex justify-between items-center cursor-pointer font-semibold text-sm transition-all hover:border-mobiel-blue" onclick="toggleDropdown('public-line-list')">
+                  <span id="public-line-val" class="truncate">Wähle eine Karte</span>
+                  <svg class="w-4 h-4 text-slate-400 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="public-line-list" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-50 max-h-56 overflow-y-auto custom-scrollbar p-1"></div>
+              </div>
+            </div>
+
+            <!-- TIMETABLE DISPLAY AREA -->
+            <div id="timetable-display" class="hidden border-t border-slate-100 dark:border-slate-800 pt-6 space-y-6">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-gradient-to-br from-mobiel-blue/5 to-mobiel-orange/5 dark:from-blue-950/40 dark:to-orange-950/20 p-5 rounded-2xl border border-mobiel-blue/10 gap-4">
+                <div>
+                  <span id="tt-line-badge" class="bg-mobiel-orange text-white font-black text-xl px-3.5 py-1 rounded-xl shadow-md inline-block mb-1">Linie --</span>
+                  <h3 id="tt-route-title" class="text-xl font-bold text-slate-800 dark:text-slate-100">--</h3>
+                  <p id="tt-service-hours" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Betriebszeiten: --:-- - --:-- Uhr
+                  </p>
+                </div>
+                <div class="text-left sm:text-right w-full sm:w-auto bg-white dark:bg-slate-800/80 p-3 sm:p-0 rounded-xl sm:bg-transparent border sm:border-none border-slate-100 dark:border-slate-700">
+                  <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block">Nächste Abfahrt</span>
+                  <span id="tt-next-departure" class="text-3xl font-black text-mobiel-blue dark:text-blue-400 tracking-tight">--:--</span>
+                </div>
+              </div>
+
+              <!-- DIRECTION SWITCHER -->
+              <div class="flex gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl">
+                <button id="dir-outbound-btn" onclick="switchTimetableDirection('outbound')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-mobiel-blue text-white shadow-md">
+                  Hinrichtung (A ➔ B)
+                </button>
+                <button id="dir-inbound-btn" onclick="switchTimetableDirection('inbound')" class="flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                  Rückrichtung (B ➔ A)
+                </button>
+              </div>
+
+              <!-- STOPS TIMELINE -->
+              <div class="relative pl-6 border-l-2 border-mobiel-orange/40 dark:border-mobiel-orange/30 space-y-4 my-6" id="stops-timeline">
+                <!-- Timeline items rendered via JS -->
+              </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div id="timetable-empty" class="text-center py-16 text-slate-400 font-medium space-y-2">
+              <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+              <p>Bitte wähle eine Karte und eine Linie aus, um den Fahrplan anzuzeigen.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE TRIPS SIDEBAR -->
+        <div class="space-y-6">
+          <div class="bg-white dark:bg-mobiel-darkCard p-6 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800/80">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-xl font-black text-mobiel-blue dark:text-blue-400 flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-glow"></span>
+                Live-Fahrten
+              </h2>
+              <span id="live-count" class="text-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full font-extrabold">0 Kurse online</span>
+            </div>
+
+            <div id="live-trips-list" class="space-y-3 max-h-[550px] overflow-y-auto custom-scrollbar pr-1">
+              <!-- Live Trips Rendered Here -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 2. DRIVER SECTION -->
+    <section id="tab-driver" class="tab-content hidden animate-tab">
+      
+      <!-- DRIVER LOGIN CARD -->
+      <div id="driver-auth-card" class="max-w-md mx-auto bg-white dark:bg-mobiel-darkCard p-8 sm:p-10 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800">
+        <div class="text-center mb-8">
+          <div class="w-20 h-20 bg-mobiel-blue/10 dark:bg-blue-500/10 text-mobiel-blue dark:text-blue-400 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800 dark:text-slate-100">Fahrer-Anmeldung</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Authentifizierung über deine persönliche 4-stellige PIN</p>
+        </div>
+
+        <form onsubmit="handleDriverAuth(event)" class="space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase text-center mb-2">4-Stellige PIN</label>
+            <input type="password" id="driver-pin-input" maxlength="4" pattern="\d{4}" placeholder="••••" class="w-full text-center text-4xl tracking-[0.6em] font-mono p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-4 focus:ring-mobiel-orange/30 focus:border-mobiel-orange focus:outline-none transition-all" required>
+          </div>
+          <button type="submit" class="w-full py-4 bg-mobiel-blue hover:bg-mobiel-blueHover text-white font-black text-base rounded-2xl shadow-lg hover:shadow-glow-blue transition-all transform active:scale-95">
+            Anmelden
+          </button>
+        </form>
+      </div>
+
+      <!-- DRIVER DASHBOARD -->
+      <div id="driver-dashboard" class="hidden space-y-8">
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-mobiel-orange/10 text-mobiel-orange rounded-2xl flex items-center justify-center font-black text-xl">
+              F
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Angemeldeter Busfahrer</span>
+              <h2 id="driver-name-display" class="text-2xl font-black text-mobiel-blue dark:text-blue-400">--</h2>
+            </div>
+          </div>
+          <button onclick="logoutDriver()" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 font-bold text-xs rounded-xl transition-all">
+            Abmelden
+          </button>
+        </div>
+
+        <!-- TRIP CONFIGURATION FORM -->
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-6 flex items-center gap-2">
+            <svg class="w-5 h-5 text-mobiel-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+            Aktive Fahrt Konfigurieren
+          </h3>
+
+          <form onsubmit="startDriverTrip(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Custom Dropdown: Karte -->
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Karte</label>
+              <div id="driver-map-dd" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 flex justify-between items-center cursor-pointer font-semibold text-sm" onclick="toggleDropdown('driver-map-list')">
+                <span id="driver-map-val" class="truncate">Wähle Karte</span>
+                <svg class="w-4 h-4 text-slate-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+              <div id="driver-map-list" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-50 max-h-48 overflow-y-auto custom-scrollbar p-1"></div>
+            </div>
+
+            <!-- Custom Dropdown: Linie -->
+            <div class="relative">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Zugewiesene Linie</label>
+              <div id="driver-line-dd" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 flex justify-between items-center cursor-pointer font-semibold text-sm" onclick="toggleDropdown('driver-line-list')">
+                <span id="driver-line-val" class="truncate">Zuerst Karte wählen</span>
+                <svg class="w-4 h-4 text-slate-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+              </div>
+              <div id="driver-line-list" class="hidden absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-50 max-h-48 overflow-y-auto custom-scrollbar p-1"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Wagennummer / Bustyp</label>
+              <input type="text" id="driver-bus" placeholder="z.B. BI-MOB 2024 (MAN Lion's City)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-medium text-sm focus:ring-2 focus:ring-mobiel-orange focus:outline-none" required>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Schicht-Startzeit</label>
+              <input type="time" id="driver-start" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-medium text-sm focus:ring-2 focus:ring-mobiel-orange focus:outline-none" required>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Schicht-Endzeit</label>
+              <input type="time" id="driver-end" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-medium text-sm focus:ring-2 focus:ring-mobiel-orange focus:outline-none" required>
+            </div>
+
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-3.5 bg-mobiel-orange hover:bg-mobiel-orangeHover text-white font-black text-sm rounded-2xl shadow-lg hover:shadow-glow-orange transition-all active:scale-95">
+                Fahrt Starten / Aktualisieren
+              </button>
+            </div>
+          </form>
+
+          <!-- ACTIVE TRIP BANNER -->
+          <div id="active-trip-status" class="hidden mt-8 p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-3">
+              <span class="relative flex h-3 w-3 shrink-0">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              </span>
+              <div>
+                <span class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest block">Aktive Kursschicht läuft</span>
+                <p id="active-trip-info" class="font-bold text-slate-800 dark:text-slate-100 text-sm">--</p>
+              </div>
+            </div>
+            <button onclick="stopDriverTrip()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow transition-all active:scale-95">
+              Fahrt Beenden
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ADMIN SECTION -->
+    <section id="tab-admin" class="tab-content hidden animate-tab">
+      
+      <!-- ADMIN LOGIN CARD -->
+      <div id="admin-auth-card" class="max-w-md mx-auto bg-white dark:bg-mobiel-darkCard p-8 sm:p-10 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800">
+        <div class="text-center mb-8">
+          <div class="w-20 h-20 bg-mobiel-red/10 text-mobiel-red rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800 dark:text-slate-100">Leitstellen-Zugang</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Autorisierung für Administratoren</p>
+        </div>
+
+        <form onsubmit="handleAdminAuth(event)" class="space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase text-center mb-2">Admin Sicherheitscode</label>
+            <input type="password" id="admin-pin-input" placeholder="••••••••" class="w-full text-center text-2xl tracking-widest font-mono p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:ring-4 focus:ring-mobiel-red/30 focus:border-mobiel-red focus:outline-none transition-all" required>
+          </div>
+          <button type="submit" class="w-full py-4 bg-mobiel-red hover:bg-mobiel-redHover text-white font-black text-base rounded-2xl shadow-lg transition-all transform active:scale-95">
+            Anmelden
+          </button>
+        </form>
+      </div>
+
+      <!-- ADMIN CONTROL PANEL -->
+      <div id="admin-panel" class="hidden space-y-8">
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-mobiel-red">Leitstellen-Verwaltung</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Systemweite Einstellungen, Fahrpläne & Personal</p>
+          </div>
+          <button onclick="logoutAdmin()" class="px-5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 hover:text-rose-600 font-bold text-xs rounded-xl transition-all">
+            Admin Abmelden
+          </button>
+        </div>
+
+        <!-- LOGO BRANDING -->
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-mobiel-blue dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            Website-Logo Anpassen
+          </h3>
+          <div class="flex flex-col sm:flex-row gap-4 items-end">
+            <div class="flex-grow w-full">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Logo Bild-URL oder Data-URI</label>
+              <input type="text" id="logo-url-input" placeholder="https://beispiel.de/mobiel-logo.png" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-mono text-xs focus:ring-2 focus:ring-mobiel-blue focus:outline-none">
+            </div>
+            <button onclick="saveCustomLogo()" class="w-full sm:w-auto px-6 py-3.5 bg-mobiel-blue hover:bg-mobiel-blueHover text-white font-bold text-xs rounded-2xl transition-all">
+              Speichern
+            </button>
+            <button onclick="resetLogo()" class="w-full sm:w-auto px-5 py-3.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-2xl transition-all">
+              Zurücksetzen
+            </button>
+          </div>
+        </div>
+
+        <!-- GLOBAL ANNOUNCEMENTS -->
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+            <svg class="w-5 h-5 text-mobiel-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+            Globale Ankündigung Schalten
+          </h3>
+          <div class="flex flex-col sm:flex-row gap-4">
+            <input type="text" id="announcement-input" placeholder="z.B. Streckensperrung wegen Großbaustelle auf Linie 21..." class="flex-grow bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-medium text-sm focus:ring-2 focus:ring-mobiel-red focus:outline-none">
+            <button onclick="saveAnnouncement()" class="px-6 py-3.5 bg-mobiel-red hover:bg-mobiel-redHover text-white font-bold text-xs rounded-2xl shadow transition-all">
+              Veröffentlichen
+            </button>
+            <button onclick="clearAnnouncement()" class="px-5 py-3.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-2xl transition-all">
+              Entfernen
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- DRIVER MANAGEMENT -->
+          <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-mobiel-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                Neuen Fahrer Registrieren
+              </h3>
+              <form onsubmit="addDriver(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Fahrer Name</label>
+                  <input type="text" id="new-driver-name" placeholder="Max Mustermann" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-medium text-sm focus:ring-2 focus:ring-mobiel-orange focus:outline-none" required>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">4-Stellige PIN</label>
+                  <input type="text" id="new-driver-pin" maxlength="4" pattern="\d{4}" placeholder="1234" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 font-mono text-sm focus:ring-2 focus:ring-mobiel-orange focus:outline-none" required>
+                </div>
+                <button type="submit" class="w-full py-3.5 bg-mobiel-orange hover:bg-mobiel-orangeHover text-white font-bold text-xs rounded-2xl shadow transition-all">
+                  Fahrer Hinzufügen
+                </button>
+              </form>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
+              <h4 class="text-xs font-bold uppercase text-slate-400 mb-3 tracking-wider">Registriertes Personal</h4>
+              <div id="drivers-list" class="space-y-2 max-h-52 overflow-y-auto custom-scrollbar pr-1"></div>
+            </div>
+          </div>
+
+          <!-- CREATE MAP & ROUTE -->
+          <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+            <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2">
+              <svg class="w-5 h-5 text-mobiel-blue dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+              Neue Linie & Fahrplan Erstellen
+            </h3>
+
+            <form onsubmit="createLine(event)" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">OMSI Karte (Freitext Input)</label>
+                  <input type="text" id="line-map-input" placeholder="z.B. Grundorf, Städtedreieck V3..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 font-medium text-sm focus:ring-2 focus:ring-mobiel-blue focus:outline-none" required>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Linienbezeichnung</label>
+                  <input type="text" id="line-number-input" placeholder="z.B. Linie 21 oder Line N3" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 font-medium text-sm focus:ring-2 focus:ring-mobiel-blue focus:outline-none" required>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Erste Abfahrt (Uhrzeit)</label>
+                  <input type="time" id="line-first-time" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 font-medium text-sm focus:ring-2 focus:ring-mobiel-blue focus:outline-none" required>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Letzte Abfahrt (Uhrzeit)</label>
+                  <input type="time" id="line-last-time" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3 font-medium text-sm focus:ring-2 focus:ring-mobiel-blue focus:outline-none" required>
+                </div>
+              </div>
+
+              <!-- ROUTE DIRECTIONS (OUTBOUND & INBOUND) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <!-- Outbound -->
+                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                  <span class="font-bold text-xs text-mobiel-blue dark:text-blue-400 block">Hinrichtung (A ➔ B)</span>
+                  <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Start & Endhaltestelle</label>
+                    <input type="text" id="line-outbound-route" placeholder="Hauptbahnhof ➔ Jahnplatz" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-semibold" required>
+                  </div>
+                  <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Haltestellen mit Minuten-Muster (xx:MM)</label>
+                    <textarea id="line-outbound-stops" rows="4" placeholder="xx:00 Hauptbahnhof&#10;xx:05 Jahnplatz&#10;xx:12 Sieker" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-mono" required></textarea>
+                  </div>
+                </div>
+
+                <!-- Inbound -->
+                <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2">
+                  <span class="font-bold text-xs text-mobiel-orange block">Rückrichtung (B ➔ A)</span>
+                  <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Start & Endhaltestelle</label>
+                    <input type="text" id="line-inbound-route" placeholder="Sieker ➔ Hauptbahnhof" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-semibold" required>
+                  </div>
+                  <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase">Haltestellen mit Minuten-Muster (xx:MM)</label>
+                    <textarea id="line-inbound-stops" rows="4" placeholder="xx:30 Sieker&#10;xx:37 Jahnplatz&#10;xx:42 Hauptbahnhof" class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-mono" required></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 bg-mobiel-blue hover:bg-mobiel-blueHover text-white font-bold text-xs rounded-2xl shadow transition-all">
+                Linie & Fahrpläne Speichern
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- MANAGED LINES LIST -->
+        <div class="bg-white dark:bg-mobiel-darkCard p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800">
+          <h3 class="text-lg font-black text-slate-800 dark:text-slate-100 mb-4">Erstellte Linien & Karten im System</h3>
+          <div id="admin-lines-list" class="space-y-3 max-h-72 overflow-y-auto custom-scrollbar pr-1"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-mobiel-darkCard border-t border-slate-200 dark:border-slate-800 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 dark:text-slate-500 font-medium space-y-1">
+      <p>&copy; 2026 moBiel VVT - Virtuelles Verkehrsunternehmen OMSI 2</p>
+      <p class="text-[10px]">Entwickelt für eine statische Bereitstellung auf GitHub Pages (LocalStorage Persistenz).</p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script>
+    // --- ENCRYPTED ADMIN PIN (SHA-256 Hash of 11049460) ---
+    const ADMIN_PIN_HASH = "f39dcd17b7f5ef9ef0aa2f704fa4b0453d10ee9d49dd7bcfdf9f0860ae2ff562";
+
+    // Global App State (Stored in LocalStorage)
+    let appData = {
+      announcement: "",
+      logoUrl: "",
+      drivers: [],
+      lines: [],
+      activeTrips: []
+    };
+
+    let currentDriver = null;
+    let isAdminLoggedIn = false;
+    let selectedPublicMap = "";
+    let selectedPublicLineId = "";
+    let selectedDriverMap = "";
+    let selectedDriverLineId = "";
+    let currentTimetableDir = "outbound";
+
+    // --- INITIALIZATION ---
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStorage();
+      initDarkMode();
+      renderAll();
+      
+      // Auto Refresh Live Departures Timeline every 30 sec
+      setInterval(() => {
+        if (selectedPublicLineId) renderTimetable();
+      }, 30000);
+    });
+
+    // --- SHA-256 HASHING UTILITY ---
+    async function hashPin(pin) {
+      const msgUint8 = new TextEncoder().encode(pin);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // --- LOCAL STORAGE HELPERS ---
+    function loadStorage() {
+      const stored = localStorage.getItem("mobiel_vvt_data");
+      if (stored) {
+        try { appData = JSON.parse(stored); } catch(e) {}
+      }
+    }
+
+    function saveStorage() {
+      localStorage.setItem("mobiel_vvt_data", JSON.stringify(appData));
+      renderAll();
+    }
+
+    // --- DARK MODE TOGGLE ---
+    function initDarkMode() {
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.theme = 'light';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.theme = 'dark';
+      }
+    }
+
+    // --- TAB SWITCHING WITH ANIMATIONS ---
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-mobiel-blue', 'dark:text-blue-400', 'bg-slate-100', 'dark:bg-slate-800', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'dark:text-slate-400');
+      });
+
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      const activeTab = document.getElementById(`tab-${tabName}`);
+
+      if (activeNav && activeTab) {
+        activeNav.classList.add('text-mobiel-blue', 'dark:text-blue-400', 'bg-slate-100', 'dark:bg-slate-800', 'shadow-sm');
+        activeNav.classList.remove('text-slate-600', 'dark:text-slate-400');
+        
+        activeTab.classList.remove('hidden');
+        activeTab.classList.remove('animate-tab');
+        void activeTab.offsetWidth;
+        activeTab.classList.add('animate-tab');
+      }
+    }
+
+    // --- CUSTOM DROPDOWNS ---
+    function toggleDropdown(listId) {
+      document.querySelectorAll('[id$="-list"]').forEach(el => {
+        if (el.id !== listId) el.classList.add('hidden');
+      });
+      const list = document.getElementById(listId);
+      if (list) list.classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) {
+        document.querySelectorAll('[id$="-list"]').forEach(el => el.classList.add('hidden'));
+      }
+    });
+
+    // --- LOGO MANAGEMENT ---
+    function saveCustomLogo() {
+      const url = document.getElementById('logo-url-input').value.trim();
+      if (url) {
+        appData.logoUrl = url;
+        saveStorage();
+      }
+    }
+
+    function resetLogo() {
+      appData.logoUrl = "";
+      saveStorage();
+    }
+
+    // --- ANNOUNCEMENT SYSTEM ---
+    function saveAnnouncement() {
+      const text = document.getElementById('announcement-input').value.trim();
+      if (text) {
+        appData.announcement = text;
+        saveStorage();
+      }
+    }
+
+    function clearAnnouncement() {
+      appData.announcement = "";
+      document.getElementById('announcement-input').value = "";
+      saveStorage();
+    }
+
+    // --- DRIVER AUTH & MANAGEMENT ---
+    function addDriver(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-driver-name').value.trim();
+      const pin = document.getElementById('new-driver-pin').value.trim();
+
+      if (name && pin.length === 4) {
+        appData.drivers.push({ id: Date.now().toString(), name, pin });
+        document.getElementById('new-driver-name').value = "";
+        document.getElementById('new-driver-pin').value = "";
+        saveStorage();
+      }
+    }
+
+    function deleteDriver(id) {
+      appData.drivers = appData.drivers.filter(d => d.id !== id);
+      saveStorage();
+    }
+
+    function handleDriverAuth(e) {
+      e.preventDefault();
+      const pin = document.getElementById('driver-pin-input').value.trim();
+      const driver = appData.drivers.find(d => d.pin === pin);
+
+      if (driver) {
+        currentDriver = driver;
+        document.getElementById('driver-pin-input').value = "";
+        document.getElementById('driver-auth-card').classList.add('hidden');
+        document.getElementById('driver-dashboard').classList.remove('hidden');
+        document.getElementById('driver-name-display').textContent = driver.name;
+        checkDriverActiveTrip();
+      } else {
+        alert("Ungültige Fahrer-PIN!");
+      }
+    }
+
+    function logoutDriver() {
+      currentDriver = null;
+      document.getElementById('driver-auth-card').classList.remove('hidden');
+      document.getElementById('driver-dashboard').classList.add('hidden');
+    }
+
+    // --- ADMIN AUTH ---
+    async function handleAdminAuth(e) {
+      e.preventDefault();
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      const hashedInput = await hashPin(pin);
+
+      if (hashedInput === ADMIN_PIN_HASH) {
+        isAdminLoggedIn = true;
+        document.getElementById('admin-pin-input').value = "";
+        document.getElementById('admin-auth-card').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+      } else {
+        alert("Falscher Admin-Sicherheitscode!");
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('admin-auth-card').classList.remove('hidden');
+      document.getElementById('admin-panel').classList.add('hidden');
+    }
+
+    // --- ROUTE & LINE MANAGEMENT ---
+    function parseStopsInput(rawText) {
+      return rawText.split('\n').filter(line => line.trim() !== '').map(line => {
+        const match = line.trim().match(/^xx:(\d{2})\s+(.+)$/i);
+        if (match) {
+          return { minute: parseInt(match[1]), name: match[2].trim() };
+        }
+        return { minute: 0, name: line.trim() };
+      });
+    }
+
+    function createLine(e) {
+      e.preventDefault();
+      const mapName = document.getElementById('line-map-input').value.trim();
+      const lineNumber = document.getElementById('line-number-input').value.trim();
+      const firstTime = document.getElementById('line-first-time').value;
+      const lastTime = document.getElementById('line-last-time').value;
+
+      const outboundRoute = document.getElementById('line-outbound-route').value.trim();
+      const outboundStops = parseStopsInput(document.getElementById('line-outbound-stops').value);
+
+      const inboundRoute = document.getElementById('line-inbound-route').value.trim();
+      const inboundStops = parseStopsInput(document.getElementById('line-inbound-stops').value);
+
+      const newLine = {
+        id: Date.now().toString(),
+        map: mapName,
+        number: lineNumber,
+        firstTime,
+        lastTime,
+        outbound: { route: outboundRoute, stops: outboundStops },
+        inbound: { route: inboundRoute, stops: inboundStops }
+      };
+
+      appData.lines.push(newLine);
+      saveStorage();
+
+      document.getElementById('line-map-input').value = "";
+      document.getElementById('line-number-input').value = "";
+      document.getElementById('line-outbound-route').value = "";
+      document.getElementById('line-outbound-stops').value = "";
+      document.getElementById('line-inbound-route').value = "";
+      document.getElementById('line-inbound-stops').value = "";
+    }
+
+    function deleteLine(id) {
+      appData.lines = appData.lines.filter(l => l.id !== id);
+      saveStorage();
+    }
+
+    // --- DRIVER TRIP CONTROLS ---
+    function startDriverTrip(e) {
+      e.preventDefault();
+      if (!currentDriver || !selectedDriverLineId) {
+        alert("Bitte wähle eine gültige Karte und Linie aus.");
+        return;
+      }
+
+      const bus = document.getElementById('driver-bus').value.trim();
+      const start = document.getElementById('driver-start').value;
+      const end = document.getElementById('driver-end').value;
+
+      appData.activeTrips = appData.activeTrips.filter(t => t.driverId !== currentDriver.id);
+      const line = appData.lines.find(l => l.id === selectedDriverLineId);
+
+      appData.activeTrips.push({
+        id: Date.now().toString(),
+        driverId: currentDriver.id,
+        driverName: currentDriver.name,
+        map: selectedDriverMap,
+        lineId: line.id,
+        lineNumber: line.number,
+        bus,
+        startTime: start,
+        endTime: end
+      });
+
+      saveStorage();
+      checkDriverActiveTrip();
+    }
+
+    function stopDriverTrip() {
+      if (!currentDriver) return;
+      appData.activeTrips = appData.activeTrips.filter(t => t.driverId !== currentDriver.id);
+      saveStorage();
+      checkDriverActiveTrip();
+    }
+
+    function checkDriverActiveTrip() {
+      if (!currentDriver) return;
+      const trip = appData.activeTrips.find(t => t.driverId === currentDriver.id);
+      const statusBox = document.getElementById('active-trip-status');
+      
+      if (trip) {
+        statusBox.classList.remove('hidden');
+        document.getElementById('active-trip-info').textContent = 
+          `${trip.lineNumber} (${trip.map}) | ${trip.bus} | ${trip.startTime} - ${trip.endTime} Uhr`;
+      } else {
+        statusBox.classList.add('hidden');
+      }
+    }
+
+    // --- DEPARTURE CALCULATOR ---
+    function getNextDepartureTime(line, dirObj) {
+      if (!dirObj.stops || dirObj.stops.length === 0) return "--:--";
+
+      const now = new Date();
+      const currentMin = now.getMinutes();
+      const currentHour = now.getHours();
+
+      const [firstH, firstM] = line.firstTime.split(':').map(Number);
+      const [lastH, lastM] = line.lastTime.split(':').map(Number);
+
+      const firstTotal = firstH * 60 + firstM;
+      const lastTotal = lastH * 60 + lastM;
+      const nowTotal = currentHour * 60 + currentMin;
+
+      const firstStopMinPattern = dirObj.stops[0].minute;
+
+      let targetHour = currentHour;
+      let targetMin = firstStopMinPattern;
+
+      if (currentMin > firstStopMinPattern) {
+        targetHour = (currentHour + 1) % 24;
+      }
+
+      if (nowTotal < firstTotal || nowTotal > lastTotal) {
+        return `${String(firstH).padStart(2, '0')}:${String(firstM).padStart(2, '0')} Uhr`;
+      }
+
+      return `${String(targetHour).padStart(2, '0')}:${String(targetMin).padStart(2, '0')} Uhr`;
+    }
+
+    // --- TIMETABLE RENDER ---
+    function switchTimetableDirection(dir) {
+      currentTimetableDir = dir;
+      document.getElementById('dir-outbound-btn').className = dir === 'outbound' 
+        ? "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-mobiel-blue text-white shadow-md"
+        : "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+      
+      document.getElementById('dir-inbound-btn').className = dir === 'inbound' 
+        ? "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 bg-mobiel-orange text-white shadow-md"
+        : "flex-1 py-2.5 rounded-xl font-bold text-xs transition-all duration-200 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+
+      renderTimetable();
+    }
+
+    function renderTimetable() {
+      const line = appData.lines.find(l => l.id === selectedPublicLineId);
+      if (!line) return;
+
+      document.getElementById('timetable-display').classList.remove('hidden');
+      document.getElementById('timetable-empty').classList.add('hidden');
+
+      const dirObj = line[currentTimetableDir];
+
+      document.getElementById('tt-line-badge').textContent = `${line.number}`;
+      document.getElementById('tt-route-title').textContent = dirObj.route || 'Keine Route festgelegt';
+      document.getElementById('tt-service-hours').textContent = `Betriebszeiten: ${line.firstTime} - ${line.lastTime} Uhr`;
+      document.getElementById('tt-next-departure').textContent = getNextDepartureTime(line, dirObj);
+
+      const timelineContainer = document.getElementById('stops-timeline');
+      timelineContainer.innerHTML = "";
+
+      dirObj.stops.forEach((stop) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors";
+        const stopTimeFormatted = `xx:${String(stop.minute).padStart(2, '0')}`;
+
+        item.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-3.5 h-3.5 rounded-full bg-mobiel-orange -ml-[31px] ring-4 ring-white dark:ring-mobiel-darkCard shadow"></div>
+            <span class="font-bold text-sm text-slate-800 dark:text-slate-100">${stop.name}</span>
+          </div>
+          <span class="font-mono text-xs font-bold text-slate-500 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">${stopTimeFormatted}</span>
+        `;
+        timelineContainer.appendChild(item);
+      });
+    }
+
+    // --- MAIN RENDERER ---
+    function renderAll() {
+      // 1. Logo
+      const logoImg = document.getElementById('app-logo');
+      if (appData.logoUrl) {
+        logoImg.src = appData.logoUrl;
+      }
+
+      // 2. Announcement
+      const banner = document.getElementById('announcement-banner');
+      if (appData.announcement) {
+        banner.classList.remove('hidden');
+        document.getElementById('announcement-text').textContent = appData.announcement;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // 3. Extract Unique Maps
+      const availableMaps = [...new Set(appData.lines.map(l => l.map))];
+
+      // Public Custom Map Dropdown
+      const pubMapList = document.getElementById('public-map-list');
+      pubMapList.innerHTML = "";
+      if (availableMaps.length === 0) {
+        document.getElementById('public-map-val').textContent = "Keine Karten vorhanden";
+      } else {
+        if (!selectedPublicMap) selectedPublicMap = availableMaps[0];
+        document.getElementById('public-map-val').textContent = selectedPublicMap;
+
+        availableMaps.forEach(map => {
+          const item = document.createElement('div');
+          item.className = "p-3 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer text-sm font-semibold rounded-xl transition-colors";
+          item.textContent = map;
+          item.onclick = () => {
+            selectedPublicMap = map;
+            document.getElementById('public-map-val').textContent = map;
+            toggleDropdown('public-map-list');
+            selectedPublicLineId = "";
+            renderAll();
+          };
+          pubMapList.appendChild(item);
+        });
+      }
+
+      // Public Custom Line Dropdown
+      const pubLineList = document.getElementById('public-line-list');
+      pubLineList.innerHTML = "";
+      const filteredLines = appData.lines.filter(l => l.map === selectedPublicMap);
+
+      if (filteredLines.length === 0) {
+        document.getElementById('public-line-val').textContent = "Keine Linien auf dieser Karte";
+        document.getElementById('timetable-display').classList.add('hidden');
+        document.getElementById('timetable-empty').classList.remove('hidden');
+      } else {
+        if (!selectedPublicLineId) selectedPublicLineId = filteredLines[0].id;
+        const currentSelectedLine = filteredLines.find(l => l.id === selectedPublicLineId) || filteredLines[0];
+        document.getElementById('public-line-val').textContent = `${currentSelectedLine.number} (${currentSelectedLine.outbound.route})`;
+
+        filteredLines.forEach(line => {
+          const item = document.createElement('div');
+          item.className = "p-3 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer text-sm font-semibold rounded-xl transition-colors";
+          item.textContent = `${line.number} - ${line.outbound.route}`;
+          item.onclick = () => {
+            selectedPublicLineId = line.id;
+            document.getElementById('public-line-val').textContent = `${line.number} (${line.outbound.route})`;
+            toggleDropdown('public-line-list');
+            renderTimetable();
+          };
+          pubLineList.appendChild(item);
+        });
+        renderTimetable();
+      }
+
+      // Driver Custom Map Dropdown
+      const drvMapList = document.getElementById('driver-map-list');
+      drvMapList.innerHTML = "";
+      if (availableMaps.length === 0) {
+        document.getElementById('driver-map-val').textContent = "Keine Karten vorhanden";
+      } else {
+        if (!selectedDriverMap) selectedDriverMap = availableMaps[0];
+        document.getElementById('driver-map-val').textContent = selectedDriverMap;
+
+        availableMaps.forEach(map => {
+          const item = document.createElement('div');
+          item.className = "p-3 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer text-sm font-semibold rounded-xl transition-colors";
+          item.textContent = map;
+          item.onclick = () => {
+            selectedDriverMap = map;
+            document.getElementById('driver-map-val').textContent = map;
+            toggleDropdown('driver-map-list');
+            selectedDriverLineId = "";
+            renderAll();
+          };
+          drvMapList.appendChild(item);
+        });
+      }
+
+      // Driver Custom Line Dropdown
+      const drvLineList = document.getElementById('driver-line-list');
+      drvLineList.innerHTML = "";
+      const filteredDriverLines = appData.lines.filter(l => l.map === selectedDriverMap);
+
+      if (filteredDriverLines.length === 0) {
+        document.getElementById('driver-line-val').textContent = "Keine Linien auf Karte";
+      } else {
+        if (!selectedDriverLineId) selectedDriverLineId = filteredDriverLines[0].id;
+        const currLine = filteredDriverLines.find(l => l.id === selectedDriverLineId) || filteredDriverLines[0];
+        document.getElementById('driver-line-val').textContent = currLine.number;
+
+        filteredDriverLines.forEach(line => {
+          const item = document.createElement('div');
+          item.className = "p-3 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-pointer text-sm font-semibold rounded-xl transition-colors";
+          item.textContent = line.number;
+          item.onclick = () => {
+            selectedDriverLineId = line.id;
+            document.getElementById('driver-line-val').textContent = line.number;
+            toggleDropdown('driver-line-list');
+          };
+          drvLineList.appendChild(item);
+        });
+      }
+
+      // 4. Render Live Trips
+      const liveList = document.getElementById('live-trips-list');
+      document.getElementById('live-count').textContent = `${appData.activeTrips.length} Kurse online`;
+      liveList.innerHTML = "";
+
+      if (appData.activeTrips.length === 0) {
+        liveList.innerHTML = `<p class="text-xs text-slate-400 text-center py-10">Derzeit sind keine aktive Fahrten online.</p>`;
+      } else {
+        appData.activeTrips.forEach(trip => {
+          const card = document.createElement('div');
+          card.className = "p-4 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 space-y-2 shadow-sm hover:shadow transition-shadow";
+          card.innerHTML = `
+            <div class="flex justify-between items-center">
+              <span class="bg-mobiel-blue text-white text-xs font-black px-2.5 py-1 rounded-lg">${trip.lineNumber}</span>
+              <span class="text-[10px] text-slate-400 font-mono font-bold">${trip.startTime} - ${trip.endTime} Uhr</span>
+            </div>
+            <div class="text-sm font-extrabold text-slate-800 dark:text-slate-100">${trip.driverName}</div>
+            <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <span>Wagen: ${trip.bus}</span>
+              <span class="font-bold text-mobiel-orange">${trip.map}</span>
+            </div>
+          `;
+          liveList.appendChild(card);
+        });
+      }
+
+      // 5. Render Admin Drivers List
+      const driversList = document.getElementById('drivers-list');
+      driversList.innerHTML = "";
+      if (appData.drivers.length === 0) {
+        driversList.innerHTML = `<p class="text-xs text-slate-400">Keine Fahrer registriert.</p>`;
+      } else {
+        appData.drivers.forEach(drv => {
+          const item = document.createElement('div');
+          item.className = "flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl text-xs font-medium border border-slate-200/60 dark:border-slate-700/50";
+          item.innerHTML = `
+            <span><strong>${drv.name}</strong> (PIN: ****)</span>
+            <button onclick="deleteDriver('${drv.id}')" class="text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors">Löschen</button>
+          `;
+          driversList.appendChild(item);
+        });
+      }
+
+      // 6. Render Admin Lines List
+      const adminLinesList = document.getElementById('admin-lines-list');
+      adminLinesList.innerHTML = "";
+      if (appData.lines.length === 0) {
+        adminLinesList.innerHTML = `<p class="text-xs text-slate-400">Keine Linien im System angelegt.</p>`;
+      } else {
+        appData.lines.forEach(line => {
+          const item = document.createElement('div');
+          item.className = "flex justify-between items-center p-4 bg-slate-50 dark:bg-slate-800/80 rounded-2xl text-xs border border-slate-200/60 dark:border-slate-700/50";
+          item.innerHTML = `
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-black text-mobiel-blue dark:text-blue-400 text-sm">${line.number}</span>
+                <span class="bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-bold text-[10px]">${line.map}</span>
+              </div>
+              <p class="text-slate-500 dark:text-slate-400 mt-1 font-medium">${line.outbound.route} | Betriebszeiten: ${line.firstTime} - ${line.lastTime} Uhr</p>
+            </div>
+            <button onclick="deleteLine('${line.id}')" class="px-3.5 py-1.5 bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-xl font-bold hover:bg-rose-200 transition-all">Löschen</button>
+          `;
+          adminLinesList.appendChild(item);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
